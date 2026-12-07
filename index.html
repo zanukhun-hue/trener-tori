@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тори — персональный тренер</title>
+<meta name="description" content="Персональный сайт тренера Тори. Тренировки, онлайн-ведение и питание.">
+<style>
+:root{--paper:#f8f6f0;--ink:#272621;--accent:#443952;--line:#d5cfc4;--muted:#635b61;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.25em}
+a:focus-visible,summary:focus-visible{outline:2px solid #8a5297;outline-offset:5px}
+.wrap{width:min(90%,1250px);margin-inline:auto}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:19px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--serif);font-size:29px;letter-spacing:.13em;text-decoration:none}
+nav{display:flex;gap:clamp(14px,3vw,40px);flex-wrap:wrap}
+nav a,.contact-link{text-decoration:none;font-size:.92rem}
+nav a:hover,.contact-link:hover{text-decoration:underline}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.04;margin:0;letter-spacing:-.05em}
+h1{font-size:clamp(3.75rem,8.2vw,8.2rem)}
+h2{font-size:clamp(3rem,6.1vw,6.65rem)}
+h3{font-size:clamp(1.7rem,2.9vw,3rem)}
+p{margin:0}
+.eyebrow{font-size:.875rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:22px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:clamp(26px,6vw,90px);padding-block:clamp(32px,5vw,75px)}
+.hero h1 em{color:var(--accent);font-weight:400}
+.lead{max-width:37ch;margin:26px 0;color:var(--muted);font-size:1.1rem}
+.button{display:inline-flex;align-items:center;min-height:48px;background:var(--accent);color:white;padding:11px 24px;text-decoration:none;border:1px solid transparent}
+.button:hover{background:#302638}
+.media{display:grid;place-items:center;min-width:0;background:#e6dfe7;color:#5e4d61;padding:24px;margin:0}
+.media span{border:1px solid currentColor;padding:7px 12px;font-size:.875rem}
+.portrait{aspect-ratio:4/4.5;background:#ded4e1}
+.about{background:#ebe7de;padding-block:clamp(48px,8vw,110px)}
+.about-grid{display:grid;grid-template-columns:.75fr 1fr;align-items:center;gap:clamp(32px,9vw,130px)}
+.about .media{aspect-ratio:5/4;background:#ddd5ca;color:#65584c}
+.about p:last-child{max-width:43ch;margin-top:24px}
+.formats{padding-block:clamp(55px,9vw,120px)}
+.formats h2{margin-bottom:36px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:27px 24px 28px 0}
+.card+.card{border-left:1px solid var(--line);padding-left:24px}
+.card p,.card details{color:var(--muted)}
+.card details{margin-top:auto;width:100%}
+.card summary{color:var(--ink);cursor:pointer}
+.card details p{margin-top:10px}
+.practice{padding-bottom:clamp(60px,9vw,115px)}
+.practice h2{margin-bottom:30px}
+.reels{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.reels .media{min-height:clamp(190px,32vw,420px)}
+.reels .media:last-child{background:#e8e1d6;color:#63564a}
+footer{padding-block:55px;background:var(--accent);color:var(--paper)}
+footer .wrap{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+footer h2{font-size:clamp(2.7rem,5vw,5rem)}
+.social{display:flex;gap:20px;align-items:center}
+@media(max-width:740px){
+ header .wrap{flex-wrap:wrap;gap:10px 24px}
+ nav{order:3;flex-basis:100%}
+ .hero,.about-grid{grid-template-columns:1fr}
+ .hero h1{font-size:clamp(3.45rem,13vw,6rem)}
+ .portrait{aspect-ratio:4/4;max-height:520px}
+ .about .media{order:2;aspect-ratio:5/3}
+ .cards{grid-template-columns:1fr}
+ .card,.card+.card{border-left:0;padding:24px 0}
+ .card+.card{border-top:1px solid var(--line)}
+ .reels{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="wrap">
+<a href="#top" class="brand" aria-label="Тори, главная">ТОРИ</a>
+<nav aria-label="Разделы сайта"><a href="#about">Обо мне</a><a href="#formats">Форматы</a><a href="#practice">Видео</a></nav>
+<a href="#contact" class="contact-link">Связаться</a>
+</div>
+</header>
+<main>
+<section class="hero wrap" aria-labelledby="intro">
+<div>
+<p class="eyebrow">Тори · персональный тренер</p>
+<h1 id="intro">Движение <em>в&nbsp;твоём темпе.</em></h1>
+<p class="lead">Тренировки, которые вписываются в твою жизнь. Выбери удобный формат и начни с того уровня, на котором ты сейчас.</p>
+<a class="button" href="#formats">Выбрать формат</a>
+</div>
+<figure class="media portrait"><span>Портрет Тори</span></figure>
+</section>
+<section class="about" id="about">
+<div class="wrap about-grid">
+<figure class="media"><span>Фото с тренировки</span></figure>
+<div><p class="eyebrow">Обо мне</p><h2>Привет,<br>я Тори.</h2><p>На тренировках можно начать с базовых движений, освоить технику и постепенно повышать нагрузку. Формат подбираем под твою цель, график и опыт.</p></div>
+</div>
+</section>
+<section class="formats wrap" id="formats">
+<h2>Как заниматься</h2>
+<div class="cards">
+<article class="card"><h3>Персональные тренировки</h3><p>Очные занятия один на один с разбором техники.</p><details><summary>Как проходит</summary><p>На первой встрече обсуждаем цель, знакомимся с упражнениями и определяем подходящую нагрузку.</p></details></article>
+<article class="card"><h3>Онлайн-ведение</h3><p>Индивидуальный план тренировок для дома или зала.</p><details><summary>Что входит</summary><p>Программа под твой график и оборудование, обратная связь по технике и корректировка плана по ходу занятий.</p></details></article>
+<article class="card"><h3>План питания</h3><p>Рекомендации с учётом твоего режима и предпочтений.</p><details><summary>Что обсуждаем</summary><p>Разбираем привычки и подбираем удобный режим питания под твои цели и обычный распорядок дня.</p></details></article>
+</div>
+</section>
+<section class="practice wrap" id="practice">
+<h2>Тренировки в кадре</h2>
+<div class="reels"><figure class="media"><span>Видео тренировки</span></figure><figure class="media"><span>Видео с разбором техники</span></figure></div>
+</section>
+</main>
+<footer id="contact">
+<div class="wrap">
+<div><p class="eyebrow">Контакты</p><h2>Напиши мне</h2></div>
+<div class="social"><a href="https://vk.ru/trener_tori">ВКонтакте</a><a href="https://www.instagram.com/trener_tori/">Instagram</a></div>
+</div>
+</footer>
+</body>
+</html>
