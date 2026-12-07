@@ -1,4 +1,5 @@
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 700px)');
 const hero = document.querySelector('[data-scroll-hero]');
 const progress = document.querySelector('.reading-progress');
 const tabList = document.querySelector('.format-choices');
@@ -95,6 +96,25 @@ for (const link of document.querySelectorAll('[data-service-link]')) {
 }
 addEventListener('hashchange', () => selectService(location.hash.slice(1)));
 
+// Vertical gestures still scroll the page; a clear horizontal swipe
+// on a service panel switches formats.
+let swipeStart;
+panelDeck.addEventListener('pointerdown', event => {
+  swipeStart = undefined;
+  if (event.pointerType !== 'touch' || !event.isPrimary || event.target.closest('a, button')) return;
+  swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+}, { passive: true });
+panelDeck.addEventListener('pointercancel', () => { swipeStart = undefined; }, { passive: true });
+panelDeck.addEventListener('pointerup', event => {
+  if (event.pointerId !== swipeStart?.id) return;
+  const x = event.clientX - swipeStart.x;
+  const y = event.clientY - swipeStart.y;
+  swipeStart = undefined;
+  if (Math.abs(x) < 44 || Math.abs(x) < Math.abs(y) * 1.4) return;
+  const next = tabs[activeService + (x < 0 ? 1 : -1)];
+  if (next) selectService(next.dataset.tab);
+}, { passive: true });
+
 function setMenu(open) {
   menu.hidden = !open;
   menuToggle.setAttribute('aria-expanded', String(open));
@@ -136,7 +156,7 @@ function updateScroll() {
   frameId = 0;
   const scroll = Math.max(0, window.scrollY);
   progress.style.setProperty('--progress', maxScroll ? Math.min(1, scroll / maxScroll) : 0);
-  const movement = motion.matches ? 0 : Math.min(scroll, heroHeight) * .17;
+  const movement = motion.matches || phone.matches ? 0 : Math.min(scroll, heroHeight) * .17;
   hero.style.setProperty('--hero-y', movement + 'px');
 }
 function requestUpdate() {

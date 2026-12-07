@@ -220,17 +220,110 @@ button:focus-visible, summary:focus-visible, [role="tabpanel"]:focus-visible {
   .intro { gap: 32px; }
   .service-panel { min-height: 0; }
 }
-@media (max-width: 620px) {
-  .intro, .faq, .service-panel { grid-template-columns: 1fr; }
-  .intro-copy { grid-row: 1; }
-  .frame--portrait { aspect-ratio: 5 / 4; }
+/* Phone layout */
+.phone-dock { display: none; }
+@media (max-width: 700px) {
+  :root { --header: 60px; --dock-height: 67px; }
+  html {
+    scroll-padding-top: calc(var(--header) + env(safe-area-inset-top) + 10px);
+    scroll-padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom) + 10px);
+  }
+  body { padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom)); }
+  .shell {
+    width: auto;
+    margin-left: max(16px, env(safe-area-inset-left));
+    margin-right: max(16px, env(safe-area-inset-right));
+  }
+  .masthead { padding-top: env(safe-area-inset-top); }
+  .masthead-inner { min-height: var(--header); }
+  .wordmark { display: flex; align-items: center; min-height: 44px; font-size: 1.8rem; }
+  .menu-toggle { min-height: 44px; padding-inline: 8px; }
+  .masthead:has(.menu-toggle:not([hidden])) .header-actions > .action { display: none; }
+  .site-menu { max-height: calc(100dvh - var(--header) - var(--dock-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+  .menu-inner { grid-template-columns: 1fr; gap: 0; padding-block: 8px 18px; }
+  .menu-inner a { display: flex; align-items: center; min-height: 52px; font-size: 1.5rem; }
+
+  .hero { display: grid; min-height: 0; align-items: normal; padding-top: 16px; }
+  .hero-media { inset: 16px max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left)); height: clamp(228px, 42svh, 370px); transform: none; }
+  .frame--hero .empty-frame { border: 1px solid var(--line); }
+  .frame--hero .frame-caption { margin: 12px 14px; }
+  .frame--hero::after { background: linear-gradient(0deg, var(--bg), #22262966 40%, transparent 83%); }
+  .hero-inner { position: relative; padding: clamp(105px, 23svh, 200px) 0 26px; }
+  .hero-label { font-size: .79rem; letter-spacing: .095em; }
+  .hero h1 {
+    font-size: clamp(5rem, 27vw, 11rem); line-height: .9;
+    margin-block: .1em .19em; letter-spacing: -.05em;
+  }
+  .hero-bottom { display: block; padding-top: 14px; }
+  .hero-bottom p { font-size: 1rem; line-height: 1.46; max-width: 34ch; }
+  .hero-actions { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px; margin-top: 16px; }
+  .hero-actions .action { padding-inline: 14px; }
+  .hero-actions .text-link { font-size: .875rem; justify-self: center; }
+  .service-bar-inner { margin-inline: 0; padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right)); }
+  .service-bar a { min-height: 52px; justify-content: center; padding: 8px 5px; font-size: .82rem; text-align: center; }
+  .service-bar a::after { display: none; }
+
+  .intro, .faq { grid-template-columns: minmax(0, 1fr); }
+  .intro { padding-block: 46px; gap: 16px; }
+  .intro-copy { display: contents; }
+  .intro .section-label { grid-row: 1; margin: 0 !important; }
+  .intro h2 { grid-row: 2; }
+  .intro .frame--portrait { grid-row: 3; aspect-ratio: 4 / 3; }
+  .intro .intro-description { grid-row: 4; margin: 0; font-size: 1rem; }
+  .intro .result { grid-row: 5; margin-top: 6px; padding-top: 14px; gap: 12px; }
+  .result strong { font-size: clamp(2.2rem, 10vw, 3.2rem); }
+  .result p { font-size: .85rem; }
+  .intro h2, .formats h2, .practice h2, .faq h2, footer h2 {
+    font-size: clamp(2.65rem, 10vw, 5rem);
+    line-height: 1.01;
+  }
+  .wide-break { display: none; }
   .section-top { display: block; }
-  .section-top p { margin-top: 16px; }
-  .service-panel .frame { min-height: 0; aspect-ratio: 16 / 9; }
-  .service-panel .empty-frame { border-right: 0; border-bottom: 1px solid var(--line); }
-  .practice-grid { grid-template-columns: 1fr; }
-  .frame--tall { width: min(78%, 390px); margin: 0 0 0 auto; }
-  .booking-banner { align-items: start; flex-direction: column; }
+  .section-top p { margin-top: 10px; }
+  .formats, .practice { padding-block: 44px; }
+
+  .format-choices {
+    position: sticky; top: calc(var(--header) + env(safe-area-inset-top));
+    z-index: 3; margin-top: 20px; background: var(--panel);
+  }
+  .format-choices button { min-height: 49px; }
+  .service-panels { touch-action: pan-y pinch-zoom; }
+  .service-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'title' 'description' 'media' 'features' 'booking';
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 12px; min-height: 0; padding: 16px 14px;
+  }
+  .service-panel .frame { grid-area: media; min-height: 0; aspect-ratio: 16 / 7; margin-block: 2px; }
+  .service-panel .empty-frame { border: 1px solid var(--line); }
+  .service-copy { display: contents; }
+  .service-copy h3 { grid-area: title; font-size: clamp(1.95rem, 8.5vw, 3rem); max-width: none; overflow-wrap: normal; }
+  .service-copy p { grid-area: description; margin: 0; font-size: .94rem; }
+  .service-copy ul { grid-area: features; margin: 0; font-size: .92rem; }
+  .service-copy .action { grid-area: booking; justify-self: stretch; margin: 0; min-height: 49px; }
+
+  .practice-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+  .practice-grid .frame { width: auto; aspect-ratio: 4 / 5; margin: 0; }
+  .booking-banner { align-items: start; flex-direction: column; padding: 19px; gap: 16px; }
+  .booking-banner .action { align-self: stretch; }
+  .faq { gap: 14px; padding-bottom: 44px; }
+  .faq details { padding-block: 12px; }
+  .faq summary { min-height: 44px; }
+  footer { padding-block: 34px; }
+  .phone-dock {
+    display: block; position: fixed; inset: auto 0 0; z-index: 9;
+    padding-bottom: env(safe-area-inset-bottom); background: var(--panel);
+    border-top: 1px solid var(--line);
+  }
+  .phone-dock-inner {
+    display: grid; grid-template-columns: minmax(86px, .7fr) minmax(0, 1.3fr);
+    align-items: center; gap: 10px; min-height: var(--dock-height);
+  }
+  .phone-dock-inner > a:first-child {
+    display: grid; place-items: center; min-height: 46px;
+    color: var(--ink); border: 1px solid var(--edge);
+  }
+  .phone-dock-inner .action { min-height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
