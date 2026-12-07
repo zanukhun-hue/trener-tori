@@ -225,7 +225,7 @@ button:focus-visible, summary:focus-visible, [role="tabpanel"]:focus-visible {
 @media (max-width: 700px) {
   :root { --header: 60px; --dock-height: 67px; }
   html {
-    scroll-padding-top: calc(var(--header) + env(safe-area-inset-top) + 10px);
+    scroll-padding-top: 12px;
     scroll-padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom) + 10px);
   }
   body { padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom)); }
@@ -234,12 +234,17 @@ button:focus-visible, summary:focus-visible, [role="tabpanel"]:focus-visible {
     margin-left: max(16px, env(safe-area-inset-left));
     margin-right: max(16px, env(safe-area-inset-right));
   }
-  .masthead { padding-top: env(safe-area-inset-top); }
+  .masthead { position: relative; inset-block-start: auto; }
+  .reading-progress { display: none; }
   .masthead-inner { min-height: var(--header); }
   .wordmark { display: flex; align-items: center; min-height: 44px; font-size: 1.8rem; }
   .menu-toggle { min-height: 44px; padding-inline: 8px; }
   .masthead:has(.menu-toggle:not([hidden])) .header-actions > .action { display: none; }
-  .site-menu { max-height: calc(100dvh - var(--header) - var(--dock-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+  .site-menu {
+    position: relative; inset: auto; box-shadow: none;
+    max-height: calc(100dvh - var(--header) - var(--dock-height) - env(safe-area-inset-bottom));
+    overflow-y: auto; overscroll-behavior: contain;
+  }
   .menu-inner { grid-template-columns: 1fr; gap: 0; padding-block: 8px 18px; }
   .menu-inner a { display: flex; align-items: center; min-height: 52px; font-size: 1.5rem; }
 
@@ -282,10 +287,7 @@ button:focus-visible, summary:focus-visible, [role="tabpanel"]:focus-visible {
   .section-top p { margin-top: 10px; }
   .formats, .practice { padding-block: 44px; }
 
-  .format-choices {
-    position: sticky; top: calc(var(--header) + env(safe-area-inset-top));
-    z-index: 3; margin-top: 20px; background: var(--panel);
-  }
+  .format-choices { margin-top: 20px; background: var(--panel); }
   .format-choices button { min-height: 49px; }
   .service-panels { touch-action: pan-y pinch-zoom; }
   .service-panel {
