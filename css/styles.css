@@ -37,6 +37,8 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
 h1, h2, h3, p, figure { margin: 0; }
 h1, h2, h3 { font-family: var(--display-font); font-weight: 600; line-height: 1.04; letter-spacing: -.035em; }
 h2 span, .wordmark span { color: var(--accent); }
+h2 .intro-line, h2 .intro-line > span { color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [hidden] { display: none; }
 .shell { width: min(91%, 1440px); margin-inline: auto; }
 .skip { position: fixed; top: .5rem; left: .5rem; translate: 0 -160%; background: var(--accent); color: var(--bg); padding: .65rem 1rem; z-index: 20; }
@@ -132,27 +134,44 @@ button:focus-visible, summary:focus-visible, [role="tabpanel"]:focus-visible {
 .result { display: flex; align-items: center; gap: 20px; margin-top: 30px; border-top: 1px solid var(--line); padding-top: 20px; }
 .result strong { color: var(--accent); font: 550 clamp(2.2rem,4vw,4.1rem)/1 var(--display-font); white-space: nowrap; }
 .result p { font-size: .95rem; line-height: 1.4; margin: 0; max-width: 27ch; }
+.intro-line { display: block; overflow: clip; padding: 0 .025em .13em; margin: 0 -.025em -.13em; }
+.intro-line > span { display: block; }
+.intro-line .accent-mark { color: var(--accent); }
+.intro.is-waiting .frame--portrait { clip-path: inset(0 100% 0 0); }
+.intro.is-waiting .intro-line > span { transform: translateY(110%); }
+.intro.is-waiting .section-label, .intro.is-waiting .intro-description { opacity: 0; transform: translateY(16px); }
+.result { position: relative; }
+.result::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--accent); transform: scaleX(var(--result-progress, 1)); transform-origin: left center; }
+.result-number { display: inline-block; min-width: 1.05em; font-variant-numeric: tabular-nums; }
 .section-top { display: flex; align-items: end; justify-content: space-between; gap: 22px; }
 .section-top p { color: var(--muted); max-width: 27ch; padding-bottom: .2em; }
 .format-choices {
-  display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(24px, 4vw, 58px);
+  position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(24px, 4vw, 58px);
   border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+}
+.format-choices::after {
+  content: ''; position: absolute; inset: auto auto 0 0; height: 3px; width: calc(100% / 3);
+  transform: translateX(calc(var(--active-tab, 0) * 100%)); background: var(--accent);
+  transition: transform .48s var(--ease); pointer-events: none;
 }
 .format-choices button {
   min-height: 60px; padding: 10px; color: var(--muted); background: transparent;
   border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-  cursor: pointer; font-weight: 720;
+  cursor: pointer; font-weight: 720; transition: background-color .3s var(--ease), color .3s var(--ease);
 }
 .format-choices button:hover { color: var(--ink); background: var(--surface); }
-.format-choices button[aria-selected="true"] { background: var(--accent); color: var(--dark-ink); }
+.format-choices button[aria-selected="true"] { background: #30392a; color: var(--accent); }
 .format-choices button:focus-visible { outline-offset: -5px; }
-.format-choices button[aria-selected="true"]:focus-visible { outline-color: var(--dark-ink); }
 .service-panel {
   display: grid; grid-template-columns: 1.02fr .98fr; align-items: stretch;
   min-height: 465px; background: var(--bg); border: 1px solid var(--line);
 }
 .service-panel:not([role]) { margin-top: 20px; }
-.service-panel[role="tabpanel"] { animation: menu-in .38s var(--ease) both; }
+.service-panels.is-ready { display: grid; isolation: isolate; overflow: clip; }
+.service-panels.is-ready .service-panel { grid-area: 1 / 1; visibility: hidden; pointer-events: none; }
+.service-panels.is-ready .service-panel.is-current { visibility: visible; pointer-events: auto; z-index: 1; }
+.service-panels.is-ready .service-panel.is-leaving { visibility: visible; }
+.service-panels.is-ready .service-panel.is-current:focus-visible { outline-offset: -5px; }
 .service-panel .frame { min-height: 100%; }
 .frame--gym { background: #2b2f32; }
 .frame--online { background: #29312d; }

@@ -7,8 +7,8 @@
   <meta name="description" content="TORI — тренер и нутрициолог. Тренировки онлайн и офлайн, сопровождение по питанию.">
   <title>TORI — тренер и нутрициолог</title>
   <link rel="preload" href="fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=services-1">
-  <script src="js/main.js?v=services-1" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=motion-1">
+  <script src="js/main.js?v=motion-1" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">К содержанию</a>
@@ -57,15 +57,21 @@
     </nav>
 
     <section class="intro shell" id="about">
-      <figure class="frame frame--portrait" data-reveal>
+      <figure class="frame frame--portrait">
         <div class="empty-frame" aria-hidden="true"></div>
         <figcaption class="frame-caption">Фото</figcaption>
       </figure>
       <div class="intro-copy">
-        <p class="label section-label" data-reveal>Обо мне</p>
-        <h2 data-reveal>Привет,<br>я TORI<span>.</span></h2>
-        <p data-reveal>Помогаю подобрать нагрузку и выстроить питание под твой график. На первой встрече обсудим, с чего тебе удобнее начать.</p>
-        <div class="result" data-reveal><strong>12 тонн</strong><p>жира суммарно потеряли мои клиенты — по моим подсчётам.</p></div>
+        <p class="label section-label">Обо мне</p>
+        <h2 aria-label="Привет, я TORI.">
+          <span class="intro-line" aria-hidden="true"><span>Привет,</span></span>
+          <span class="intro-line" aria-hidden="true"><span>я TORI<span class="accent-mark">.</span></span></span>
+        </h2>
+        <p class="intro-description">Помогаю подобрать нагрузку и выстроить питание под твой график. На первой встрече обсудим, с чего тебе удобнее начать.</p>
+        <div class="result">
+          <strong><span class="sr-only">12 тонн</span><span aria-hidden="true"><span class="result-number" data-count="12">12</span> тонн</span></strong>
+          <p>жира суммарно потеряли мои клиенты — по моим подсчётам.</p>
+        </div>
       </div>
     </section>
 
