@@ -3,144 +3,159 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171a18">
-  <meta name="description" content="TORI — тренер и нутрициолог. Персональные тренировки в зале, онлайн-ведение и сопровождение по питанию.">
+  <meta name="theme-color" content="#222629">
+  <meta name="description" content="TORI — тренер и нутрициолог. Тренировки онлайн и офлайн, сопровождение по питанию.">
   <title>TORI — тренер и нутрициолог</title>
   <link rel="preload" href="fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=selection-1">
-  <script src="js/main.js?v=editorial-1" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=classic-selection-1">
+  <script src="js/main.js?v=phone-1" defer></script>
 </head>
 <body id="top">
-  <a class="skip-link" href="#main">К содержанию</a>
+  <a class="skip" href="#main">К содержанию</a>
   <header class="masthead">
-    <div class="shell masthead-inner">
-      <a class="wordmark" href="#top" aria-label="TORI, в начало">TORI<span>.</span></a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" hidden>
-        Меню <span class="menu-icon" aria-hidden="true"></span>
-      </button>
-      <nav class="site-nav" id="site-menu" aria-label="Разделы сайта">
-        <a href="#about">Обо мне</a>
-        <a href="#formats">Форматы</a>
-        <a href="#practice">Тренировки</a>
-        <a href="#faq">Вопросы</a>
-        <a class="nav-booking" href="#contact">Записаться <span class="arrow" aria-hidden="true"></span></a>
+    <div class="masthead-inner shell">
+      <a class="wordmark" href="#top" aria-label="TORI, главная">TORI<span>.</span></a>
+      <nav class="desktop-nav" aria-label="Разделы сайта">
+        <a href="#about">Обо мне</a><a href="#formats">Услуги</a><a href="#practice">Видео</a><a href="#faq">Вопросы</a>
       </nav>
+      <div class="header-actions">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" hidden>Меню <span aria-hidden="true"></span></button>
+        <a class="action action--small" href="#contact">Записаться</a>
+      </div>
     </div>
+    <nav class="site-menu" id="site-menu" aria-label="Все разделы" hidden>
+      <div class="shell menu-inner">
+        <a href="#about">Обо мне</a><a href="#formats">Услуги</a><a href="#practice">Видео</a><a href="#faq">Вопросы</a><a href="#contact">Контакты</a>
+      </div>
+    </nav>
+    <div class="reading-progress" aria-hidden="true"></div>
   </header>
 
-  <main id="main" tabindex="-1">
-    <section class="hero shell" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow hero-label">Тренер и нутрициолог</p>
-        <h1 id="hero-title">TORI<span>.</span></h1>
-        <p class="hero-description">Тренировки в зале и онлайн. Сопровождение по питанию.</p>
-        <a class="button" href="#formats">Смотреть форматы <span class="arrow arrow--down" aria-hidden="true"></span></a>
-      </div>
-      <figure class="media media--hero">
-        <img src="media/placeholder.webp" alt="">
-      </figure>
-    </section>
-
-    <section class="about" id="about" aria-labelledby="about-title">
-      <div class="shell about-layout">
-        <div class="about-copy">
-          <p class="eyebrow">Обо мне</p>
-          <h2 id="about-title" tabindex="-1">Привет, я TORI<span class="accent">.</span></h2>
-          <p class="section-description">Помогаю подобрать нагрузку и выстроить питание с учётом твоего графика. На первой встрече обсудим твою цель, опыт и то, с чего тебе удобнее начать.</p>
-        </div>
-        <figure class="media media--portrait" data-reveal>
-          <img src="media/placeholder.webp" alt="" loading="lazy">
+  <main id="main">
+    <section class="hero" aria-labelledby="name">
+      <div class="hero-media" data-scroll-hero>
+        <figure class="frame frame--hero">
+          <div class="empty-frame" aria-hidden="true"></div>
+          <figcaption class="frame-caption">Видео</figcaption>
         </figure>
+      </div>
+      <div class="hero-inner shell">
+        <p class="label hero-label">Тренер и нутрициолог</p>
+        <h1 id="name">TORI<span>.</span></h1>
+        <div class="hero-bottom">
+          <p>Персональные тренировки в зале, онлайн-ведение и работа с питанием.</p>
+          <div class="hero-actions"><a class="action" href="#formats">Выбрать услугу</a><a class="text-link" href="#about">Мой подход</a></div>
+        </div>
+      </div>
+    </section>
+    <nav class="service-bar" aria-label="Быстрый выбор услуги">
+      <div class="shell service-bar-inner">
+        <a href="#gym" data-service-link="gym">Тренировки в зале</a>
+        <a href="#online" data-service-link="online">Онлайн-ведение</a>
+        <a href="#food" data-service-link="food">Питание</a>
+      </div>
+    </nav>
+
+    <section class="intro shell" id="about">
+      <figure class="frame frame--portrait">
+        <div class="empty-frame" aria-hidden="true"></div>
+        <figcaption class="frame-caption">Фото</figcaption>
+      </figure>
+      <div class="intro-copy">
+        <p class="label section-label">Обо мне</p>
+        <h2 aria-label="Привет, я TORI.">
+          <span class="intro-line" aria-hidden="true"><span>Привет,</span></span>
+          <span class="intro-line" aria-hidden="true"><span>я TORI<span class="accent-mark">.</span></span></span>
+        </h2>
+        <p class="intro-description">Помогаю подобрать нагрузку и выстроить питание под твой график. На первой встрече обсудим, с чего тебе удобнее начать.</p>
+        <div class="result">
+          <strong><span class="sr-only">12 тонн</span><span aria-hidden="true"><span class="result-number" data-count="12">12</span> тонн</span></strong>
+          <p>жира суммарно потеряли мои клиенты — по моим подсчётам.</p>
+        </div>
       </div>
     </section>
 
     <section class="formats" id="formats" aria-labelledby="formats-title">
       <div class="shell">
-        <div class="formats-intro">
-          <h2 id="formats-title" tabindex="-1">Форматы работы<span class="accent">.</span></h2>
-          <p class="section-description">В зале работаем один на один, онлайн ты тренируешься самостоятельно по плану. Питание можно выбрать отдельно.</p>
+        <div class="section-top" data-reveal>
+          <h2 id="formats-title">Как будем<br class="wide-break"> заниматься<span>.</span></h2>
+          <p>Сравни форматы и выбери, с чего хочешь начать.</p>
         </div>
-        <div class="format-list">
-          <article class="format" id="gym" aria-labelledby="gym-title">
-            <div class="format-name">
-              <p class="eyebrow">В зале</p>
+        <div class="format-choices" aria-label="Форматы работы" hidden>
+          <button type="button" id="tab-gym" data-tab="gym">В зале</button>
+          <button type="button" id="tab-online" data-tab="online">Онлайн</button>
+          <button type="button" id="tab-food" data-tab="food">Питание</button>
+        </div>
+        <div class="service-panels">
+          <article id="gym" class="service-panel" aria-labelledby="gym-title">
+            <figure class="frame frame--gym"><div class="empty-frame" aria-hidden="true"></div><figcaption class="frame-caption">Фото</figcaption></figure>
+            <div class="service-copy">
               <h3 id="gym-title">Персональные тренировки</h3>
-            </div>
-            <div class="format-details">
-              <p>Занимаемся один на один. Я помогаю с техникой и подбираю нагрузку прямо на тренировке.</p>
-              <ul>
-                <li>Программа под твою цель и уровень</li>
-                <li>Обратная связь на каждом занятии</li>
-              </ul>
+              <p>Для тех, кто хочет тренироваться в зале один на один и получать обратную связь на каждом занятии.</p>
+              <ul><li>Разбор техники в зале</li><li>Нагрузка с учётом твоего уровня</li><li>Программа под твою цель</li></ul>
+              <a class="action" href="#contact" data-interest="Персональные тренировки">Записаться в зал</a>
             </div>
           </article>
-          <article class="format" id="online" aria-labelledby="online-title">
-            <div class="format-name">
-              <p class="eyebrow">Дома или в зале</p>
+          <article id="online" class="service-panel" aria-labelledby="online-title">
+            <figure class="frame frame--online"><div class="empty-frame" aria-hidden="true"></div><figcaption class="frame-caption">Видео</figcaption></figure>
+            <div class="service-copy">
               <h3 id="online-title">Онлайн-ведение</h3>
-            </div>
-            <div class="format-details">
-              <p>Тренируешься по своему расписанию. Я составляю план под оборудование, которое у тебя есть.</p>
-              <ul>
-                <li>Разбор техники по твоим видео</li>
-                <li>Корректировка нагрузки по ходу занятий</li>
-              </ul>
+              <p>Для тех, кому нужен план и обратная связь без привязки к залу или расписанию тренера.</p>
+              <ul><li>План для дома или зала</li><li>Разбор техники по твоим видео</li><li>Корректировка нагрузки по ходу занятий</li></ul>
+              <a class="action" href="#contact" data-interest="Онлайн-ведение">Начать онлайн</a>
             </div>
           </article>
-          <article class="format" id="food" aria-labelledby="food-title">
-            <div class="format-name">
-              <p class="eyebrow">Отдельно от тренировок</p>
+          <article id="food" class="service-panel" aria-labelledby="food-title">
+            <figure class="frame frame--food"><div class="empty-frame" aria-hidden="true"></div><figcaption class="frame-caption">Фото</figcaption></figure>
+            <div class="service-copy">
               <h3 id="food-title">Сопровождение по питанию</h3>
-            </div>
-            <div class="format-details">
-              <p>Разбираем твой привычный рацион и выбираем первые шаги с учётом цели.</p>
-              <ul>
-                <li>Рекомендации под твой график и предпочтения</li>
-                <li>Привычки, которые можно встроить в обычный день</li>
-              </ul>
+              <p>Для тех, кто хочет разобраться в своём рационе и подобрать привычки, которые впишутся в обычную жизнь.</p>
+              <ul><li>Разбор привычного рациона</li><li>Рекомендации с учётом графика и предпочтений</li><li>Первые шаги под твою цель</li></ul>
+              <a class="action" href="#contact" data-interest="Сопровождение по питанию">Обсудить питание</a>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="practice shell" id="practice" aria-labelledby="practice-title">
-      <div class="practice-copy">
-        <h2 id="practice-title" tabindex="-1">Техника <br>в кадре<span class="accent">.</span></h2>
-        <p class="section-description">Здесь появятся фрагменты тренировок и разборы упражнений.</p>
+    <section class="practice shell" id="practice">
+      <div class="section-top" data-reveal><h2>Техника<br class="wide-break"> в кадре<span>.</span></h2><p>Фрагменты тренировок и разбор упражнений.</p></div>
+      <div class="practice-grid">
+        <figure class="frame frame--wide" data-reveal><div class="empty-frame" aria-hidden="true"></div><figcaption class="frame-caption">Видео</figcaption></figure>
+        <figure class="frame frame--tall" data-reveal><div class="empty-frame" aria-hidden="true"></div><figcaption class="frame-caption">Видео</figcaption></figure>
       </div>
-      <figure class="media media--practice" data-reveal>
-        <img src="media/placeholder.webp" alt="" loading="lazy">
-      </figure>
+      <div class="booking-banner" data-reveal>
+        <div><h2>С чего начать?</h2><p>Расскажи о своей цели и графике — подберём подходящий формат.</p></div>
+        <a class="action" href="#contact">Подобрать формат</a>
+      </div>
     </section>
 
-    <section class="faq shell" id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title" tabindex="-1">Перед стартом<span class="accent">.</span></h2>
-      <dl class="faq-list">
-        <div>
-          <dt>Можно начать без опыта?</dt>
-          <dd>Да. Начнём с базовых движений и нагрузки, которую ты можешь контролировать.</dd>
-        </div>
-        <div>
-          <dt>Как узнать стоимость и записаться?</dt>
-          <dd>Напиши, какой формат тебе интересен. Обсудим условия и следующий шаг.</dd>
-        </div>
-      </dl>
+    <section id="faq" class="faq shell">
+      <h2 data-reveal>Частые<br class="wide-break"> вопросы<span>.</span></h2>
+      <div class="faq-list" data-reveal>
+        <details><summary>Можно начать без опыта?</summary><p>Да. Начнём с базовых движений и нагрузки, которую ты можешь контролировать.</p></details>
+        <details><summary>Можно заниматься дома?</summary><p>Да, в онлайн-формате адаптируем программу под то оборудование, которое у тебя есть.</p></details>
+        <details><summary>Можно выбрать только питание?</summary><p>Да. Обсудим твой рацион и цели отдельно от тренировок.</p></details>
+        <details><summary>Как узнать стоимость и записаться?</summary><p>Напиши, какой формат тебе интересен. Обсудим условия и следующий шаг.</p></details>
+      </div>
     </section>
   </main>
 
-  <footer class="contact" id="contact" aria-labelledby="contact-title">
-    <div class="shell contact-layout">
-      <div>
-        <h2 id="contact-title" tabindex="-1">Записаться<span>.</span></h2>
-        <p class="section-description">Напиши о своей цели и графике. Если пока не знаешь, какой формат выбрать, обсудим это вместе.</p>
+  <footer id="contact">
+    <div class="shell footer-layout">
+      <div><h2>Напиши мне<span>.</span></h2><p id="booking-interest" aria-live="polite" hidden></p></div>
+      <div class="social">
+        <a class="action" href="https://t.me/trenertori">Telegram</a>
+        <a class="text-link" href="https://vk.ru/trener_tori">ВКонтакте</a>
+        <a class="text-link" href="https://www.instagram.com/trener_tori/">Instagram</a>
       </div>
-      <ul class="social" aria-label="Связаться с TORI">
-        <li><a class="button button--dark" href="https://t.me/trenertori">Telegram <span class="arrow" aria-hidden="true"></span></a></li>
-        <li><a class="social-link" href="https://vk.ru/trener_tori">ВКонтакте <span class="arrow" aria-hidden="true"></span></a></li>
-        <li><a class="social-link" href="https://www.instagram.com/trener_tori/">Instagram <span class="arrow" aria-hidden="true"></span></a></li>
-      </ul>
     </div>
   </footer>
+  <nav class="phone-dock" aria-label="Быстрые действия">
+    <div class="shell phone-dock-inner">
+      <a href="#formats">Услуги</a>
+      <a class="action" href="#contact">Записаться</a>
+    </div>
+  </nav>
 </body>
 </html>
