@@ -43,25 +43,30 @@ body { margin: 0; isolation: isolate; background: var(--bg); color: var(--ink); 
 .site-light-drop {
   position: absolute;
   inset: 0 auto auto 0;
+  filter: blur(clamp(30px, 5.2vw, 82px));
+}
+.site-light-drop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--light-color);
+  mask-image: radial-gradient(ellipse closest-side, #000 0%, #000e 24%, #000a 47%, #0004 72%, #0001 90%, transparent 100%);
 }
 .site-light-drop--blue {
-  width: clamp(220px, 50vw, 740px);
-  height: clamp(125px, 23vw, 360px);
-  border-radius: 68% 32% 61% 39% / 60% 19% 81% 40%;
-  background: #355b89;
-  box-shadow: inset 42px 32px 95px #69a6cb;
-  opacity: .34;
-  filter: blur(clamp(18px, 3.2vw, 52px));
+  --light-color: #658bad;
+  width: clamp(265px, 52vw, 760px);
+  height: clamp(180px, 32vw, 470px);
+  border-radius: 54% 46% 52% 48% / 48% 52% 48% 52%;
+  opacity: .38;
   transform: translate3d(77vw, 32vh, 0) translate(-50%, -50%) rotate(-24deg) scale(1, 1);
 }
 .site-light-drop--teal {
-  width: clamp(150px, 34vw, 520px);
-  height: clamp(105px, 25vw, 340px);
-  border-radius: 45% 55% 70% 30% / 62% 83% 17% 38%;
-  background: #256c67;
-  box-shadow: inset -34px -24px 70px #57a69a;
-  opacity: .29;
-  filter: blur(clamp(16px, 2.7vw, 46px));
+  --light-color: #4d988d;
+  width: clamp(195px, 41vw, 560px);
+  height: clamp(155px, 30vw, 400px);
+  border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%;
+  opacity: .32;
   transform: translate3d(22vw, 67vh, 0) translate(-50%, -50%) rotate(18deg) scale(1, 1);
 }
 a { color: inherit; text-decoration: none; }

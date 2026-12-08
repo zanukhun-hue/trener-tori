@@ -182,11 +182,11 @@ let frameId = 0;
 let maxScroll = 0;
 let heroHeight = 0;
 const lightContours = [
-  '68% 32% 61% 39% / 60% 19% 81% 40%',
-  '37% 63% 31% 69% / 82% 55% 45% 18%',
-  '75% 25% 52% 48% / 35% 22% 78% 65%',
-  '45% 55% 70% 30% / 62% 83% 17% 38%',
-  '62% 38% 23% 77% / 77% 42% 58% 23%'
+  '54% 46% 52% 48% / 48% 52% 48% 52%',
+  '48% 52% 54% 46% / 55% 48% 52% 45%',
+  '55% 45% 48% 52% / 46% 54% 46% 54%',
+  '46% 54% 50% 50% / 54% 46% 54% 46%',
+  '51% 49% 45% 55% / 53% 50% 50% 47%'
 ];
 const lights = [
   { element: document.querySelector('.site-light-drop--blue'), start: { x: 77, y: 32, angle: -24, contourIndex: 0, width: 1, height: 1 } },
@@ -205,14 +205,14 @@ function lightKeyframe({ x, y, angle, contourIndex, width, height }) {
 function driftLight(light) {
   const from = light.destination ?? light.start;
   const nextX = 12 + Math.random() * 76;
-  const width = .65 + Math.random() * .73;
+  const width = .8 + Math.random() * .4;
   const contourStep = 1 + Math.floor(Math.random() * (lightContours.length - 1));
   const destination = {
     x: Math.abs(nextX - from.x) >= 20 ? nextX : (from.x < 50 ? from.x + 26 : from.x - 26),
     y: 16 + Math.random() * 67,
-    angle: -60 + Math.random() * 120,
+    angle: -38 + Math.random() * 76,
     width,
-    height: 1.78 - width + Math.random() * .38,
+    height: 1.4 - width * .5 + Math.random() * .2,
     contourIndex: (from.contourIndex + contourStep) % lightContours.length
   };
   const distance = Math.hypot(destination.x - from.x, destination.y - from.y);
