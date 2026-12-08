@@ -33,7 +33,13 @@
   --ease: cubic-bezier(.22, .72, .24, 1);
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img, a { -webkit-user-drag: none; }
 html { scroll-padding-top: calc(var(--header-height) + 22px); }
 body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.6 var(--body); }
 [hidden] { display: none !important; }
