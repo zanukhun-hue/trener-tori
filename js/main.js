@@ -181,19 +181,78 @@ for (const link of document.querySelectorAll('a[href="#contact"]')) {
 let frameId = 0;
 let maxScroll = 0;
 let heroHeight = 0;
-const siteLight = document.querySelector('.site-light');
-function updateScroll() {
+const lightDrop = document.querySelector('.site-light-drop');
+const lightDuration = 1000;
+const lightContours = [
+  '68% 32% 61% 39% / 60% 19% 81% 40%',
+  '37% 63% 31% 69% / 82% 55% 45% 18%',
+  '75% 25% 52% 48% / 35% 22% 78% 65%',
+  '45% 55% 70% 30% / 62% 83% 17% 38%',
+  '62% 38% 23% 77% / 77% 42% 58% 23%'
+];
+let lightPath;
+let lightAnimation;
+let lightProgress = 0;
+let previousLightFrame;
+
+function makeLightPath() {
+  const positions = [77, 65, 34, 26, 48, 71, 66, 42];
+  let contourIndex = 0;
+  return positions.map((position, index) => {
+    const first = index === 0;
+    const x = first ? position : position + (Math.random() - .5) * 18;
+    const y = first ? 31 : 22 + Math.random() * 48;
+    const angle = first ? -24 : Math.round((Math.random() - .5) * 100);
+    const width = first ? 1 : .72 + Math.random() * .58;
+    const height = first ? 1 : 1.78 - width + Math.random() * .32;
+    if (!first) {
+      const step = 1 + Math.floor(Math.random() * (lightContours.length - 1));
+      contourIndex = (contourIndex + step) % lightContours.length;
+    }
+    return {
+      borderRadius: lightContours[contourIndex],
+      transform: `translate3d(${x}vw, ${y}vh, 0) translate(-50%, -50%) rotate(${angle}deg) scale(${width}, ${height})`,
+      easing: 'ease-in-out'
+    };
+  });
+}
+
+function updateLight(scrollProgress, timestamp) {
+  if (motion.matches) {
+    lightAnimation?.cancel();
+    lightAnimation = undefined;
+    previousLightFrame = undefined;
+    return;
+  }
+  if (!Element.prototype.animate) return;
+  if (!lightAnimation) {
+    lightPath ??= makeLightPath();
+    lightAnimation = lightDrop.animate(lightPath, { duration: lightDuration, fill: 'both' });
+    lightAnimation.pause();
+    lightProgress = scrollProgress;
+  }
+
+  const distance = scrollProgress - lightProgress;
+  if (Math.abs(distance) < .0005) {
+    lightProgress = scrollProgress;
+    previousLightFrame = undefined;
+  } else {
+    const elapsed = timestamp - (previousLightFrame ?? timestamp - 16);
+    lightProgress += distance * (1 - Math.exp(-elapsed / 84));
+    previousLightFrame = timestamp;
+    requestUpdate();
+  }
+  lightAnimation.currentTime = lightProgress * lightDuration;
+}
+
+function updateScroll(timestamp) {
   frameId = 0;
   const scroll = Math.max(0, window.scrollY);
   const scrollProgress = maxScroll ? Math.min(1, scroll / maxScroll) : 0;
   progress.style.setProperty('--progress', scrollProgress);
   const movement = motion.matches || phone.matches ? 0 : Math.min(scroll, heroHeight) * .17;
   hero.style.setProperty('--hero-y', movement + 'px');
-  if (!motion.matches) {
-    const phase = scrollProgress * 3 * Math.PI;
-    siteLight.style.setProperty('--light-x', `${50 + 27 * Math.cos(phase)}vw`);
-    siteLight.style.setProperty('--light-y', `${42 - 11 * Math.cos(phase) + 10 * Math.sin(phase)}vh`);
-  }
+  updateLight(scrollProgress, timestamp);
 }
 function requestUpdate() {
   if (!frameId) frameId = requestAnimationFrame(updateScroll);
