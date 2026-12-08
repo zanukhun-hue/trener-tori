@@ -173,90 +173,30 @@ motion.addEventListener('change', requestUpdate);
 if ('ResizeObserver' in window) new ResizeObserver(measureLayout).observe(document.body);
 measureLayout();
 
-if ('IntersectionObserver' in window) {
+// Animate only after entering the viewport. The default content stays visible.
+const scrollAnimations = new Set();
+if ('IntersectionObserver' in window && Element.prototype.animate) {
   const reveal = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      if (!motion.matches) {
-        entry.target.animate([
-          { opacity: .35, transform: 'translate3d(0, 28px, 0)' },
-          { opacity: 1, transform: 'translate3d(0, 0, 0)' }
-        ], { duration: 640, easing });
-      }
       reveal.unobserve(entry.target);
-    }
-  }, { threshold: .12 });
-  document.querySelectorAll('[data-reveal]').forEach(element => reveal.observe(element));
-}
+      if (motion.matches) continue;
 
-const intro = document.querySelector('.intro');
-const result = intro.querySelector('.result');
-const count = result.querySelector('[data-count]');
-const goal = Number(count.dataset.count);
-let introObserver;
-let resultObserver;
-let introAnimations = [];
-let countFrame = 0;
-
-function finishCount() {
-  cancelAnimationFrame(countFrame);
-  countFrame = 0;
-  count.textContent = goal;
-  result.style.removeProperty('--result-progress');
-}
-
-if ('IntersectionObserver' in window && Element.prototype.animate && !motion.matches) {
-  intro.classList.add('is-waiting');
-  introObserver = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.intersectionRatio >= .22)) return;
-    introObserver.disconnect();
-    intro.classList.remove('is-waiting');
-    const portrait = intro.querySelector('.frame--portrait');
-    introAnimations.push(portrait.animate([
-      { clipPath: 'inset(0 100% 0 0)' },
-      { clipPath: 'inset(0 0 0 0)' }
-    ], { duration: 820, easing }));
-    for (const [index, line] of [...intro.querySelectorAll('.intro-line > span')].entries()) {
-      introAnimations.push(line.animate([
-        { transform: 'translateY(110%)' },
-        { transform: 'translateY(0)' }
-      ], { duration: 700, delay: 95 + index * 110, fill: 'backwards', easing }));
+      const animation = entry.target.animate([
+        { opacity: 0, transform: 'translate3d(0, 24px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+      ], { duration: 600, easing });
+      scrollAnimations.add(animation);
+      animation.onfinish = () => scrollAnimations.delete(animation);
     }
-    for (const [index, item] of [...intro.querySelectorAll('.section-label, .intro-description')].entries()) {
-      introAnimations.push(item.animate([
-        { opacity: 0, transform: 'translateY(16px)' },
-        { opacity: 1, transform: 'translateY(0)' }
-      ], { duration: 570, delay: index * 285, fill: 'backwards', easing }));
-    }
-  }, { threshold: .22 });
-  introObserver.observe(intro);
+  }, { threshold: .08, rootMargin: '0px 0px -24px 0px' });
 
-  count.textContent = '0';
-  result.style.setProperty('--result-progress', '0');
-  resultObserver = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.intersectionRatio >= .64)) return;
-    resultObserver.disconnect();
-    let start;
-    function tick(now) {
-      start ??= now;
-      const progress = Math.min(1, (now - start) / 1350);
-      const eased = 1 - (1 - progress) ** 2;
-      count.textContent = Math.floor(goal * eased);
-      result.style.setProperty('--result-progress', eased);
-      if (progress === 1) finishCount();
-      else countFrame = requestAnimationFrame(tick);
-    }
-    countFrame = requestAnimationFrame(tick);
-  }, { threshold: .64 });
-  resultObserver.observe(result);
+  document.querySelectorAll('[data-reveal], .section-top > p, .booking-banner p, .booking-banner > .action').forEach(element => reveal.observe(element));
 }
 
 motion.addEventListener('change', () => {
   if (!motion.matches) return;
   clearSlideMotion();
-  introObserver?.disconnect();
-  resultObserver?.disconnect();
-  intro.classList.remove('is-waiting');
-  for (const animation of introAnimations) animation.cancel();
-  finishCount();
+  for (const animation of scrollAnimations) animation.cancel();
+  scrollAnimations.clear();
 });
