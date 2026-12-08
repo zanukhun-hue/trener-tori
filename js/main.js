@@ -181,7 +181,8 @@ for (const link of document.querySelectorAll('a[href="#contact"]')) {
 let frameId = 0;
 let maxScroll = 0;
 let heroHeight = 0;
-const lightDrop = document.querySelector('.site-light-drop');
+const blueLight = document.querySelector('.site-light-drop--blue');
+const tealLight = document.querySelector('.site-light-drop--teal');
 const lightDuration = 1000;
 const lightContours = [
   '68% 32% 61% 39% / 60% 19% 81% 40%',
@@ -190,45 +191,53 @@ const lightContours = [
   '45% 55% 70% 30% / 62% 83% 17% 38%',
   '62% 38% 23% 77% / 77% 42% 58% 23%'
 ];
-let lightPath;
-let lightAnimation;
+let lightPaths;
+let lightAnimations = [];
 let lightProgress = 0;
 let previousLightFrame;
 
-function makeLightPath() {
-  const positions = [77, 65, 34, 26, 48, 71, 66, 42];
-  let contourIndex = 0;
-  return positions.map((position, index) => {
-    const first = index === 0;
-    const x = first ? position : position + (Math.random() - .5) * 18;
-    const y = first ? 31 : 22 + Math.random() * 48;
-    const angle = first ? -24 : Math.round((Math.random() - .5) * 100);
-    const width = first ? 1 : .72 + Math.random() * .58;
-    const height = first ? 1 : 1.78 - width + Math.random() * .32;
-    if (!first) {
-      const step = 1 + Math.floor(Math.random() * (lightContours.length - 1));
-      contourIndex = (contourIndex + step) % lightContours.length;
-    }
-    return {
+function makeLightPath({ x, y, angle, contourIndex }, stops) {
+  const path = [];
+  let width = 1;
+  let height = 1;
+  for (let index = 0; index < stops; index++) {
+    path.push({
       borderRadius: lightContours[contourIndex],
       transform: `translate3d(${x}vw, ${y}vh, 0) translate(-50%, -50%) rotate(${angle}deg) scale(${width}, ${height})`,
       easing: 'ease-in-out'
-    };
-  });
+    });
+
+    // Choose a point far enough from the current one for the light to travel visibly.
+    const nextX = 12 + Math.random() * 76;
+    x = Math.abs(nextX - x) >= 20 ? nextX : (x < 50 ? x + 26 : x - 26);
+    y = 16 + Math.random() * 67;
+    angle = -60 + Math.random() * 120;
+    width = .65 + Math.random() * .73;
+    height = 1.78 - width + Math.random() * .38;
+    const step = 1 + Math.floor(Math.random() * (lightContours.length - 1));
+    contourIndex = (contourIndex + step) % lightContours.length;
+  }
+  return path;
 }
 
 function updateLight(scrollProgress, timestamp) {
   if (motion.matches) {
-    lightAnimation?.cancel();
-    lightAnimation = undefined;
+    for (const animation of lightAnimations) animation.cancel();
+    lightAnimations = [];
     previousLightFrame = undefined;
     return;
   }
   if (!Element.prototype.animate) return;
-  if (!lightAnimation) {
-    lightPath ??= makeLightPath();
-    lightAnimation = lightDrop.animate(lightPath, { duration: lightDuration, fill: 'both' });
-    lightAnimation.pause();
+  if (!lightAnimations.length) {
+    lightPaths ??= [
+      makeLightPath({ x: 77, y: 32, angle: -24, contourIndex: 0 }, 7),
+      makeLightPath({ x: 22, y: 67, angle: 18, contourIndex: 3 }, 9)
+    ];
+    lightAnimations = [blueLight, tealLight].map((element, index) => {
+      const animation = element.animate(lightPaths[index], { duration: lightDuration, fill: 'both' });
+      animation.pause();
+      return animation;
+    });
     lightProgress = scrollProgress;
   }
 
@@ -242,7 +251,7 @@ function updateLight(scrollProgress, timestamp) {
     previousLightFrame = timestamp;
     requestUpdate();
   }
-  lightAnimation.currentTime = lightProgress * lightDuration;
+  for (const animation of lightAnimations) animation.currentTime = lightProgress * lightDuration;
 }
 
 function updateScroll(timestamp) {
