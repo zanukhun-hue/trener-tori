@@ -181,9 +181,6 @@ for (const link of document.querySelectorAll('a[href="#contact"]')) {
 let frameId = 0;
 let maxScroll = 0;
 let heroHeight = 0;
-const blueLight = document.querySelector('.site-light-drop--blue');
-const tealLight = document.querySelector('.site-light-drop--teal');
-const lightDuration = 1000;
 const lightContours = [
   '68% 32% 61% 39% / 60% 19% 81% 40%',
   '37% 63% 31% 69% / 82% 55% 45% 18%',
@@ -191,77 +188,84 @@ const lightContours = [
   '45% 55% 70% 30% / 62% 83% 17% 38%',
   '62% 38% 23% 77% / 77% 42% 58% 23%'
 ];
-let lightPaths;
-let lightAnimations = [];
-let lightProgress = 0;
-let previousLightFrame;
+const lights = [
+  { element: document.querySelector('.site-light-drop--blue'), start: { x: 77, y: 32, angle: -24, contourIndex: 0, width: 1, height: 1 } },
+  { element: document.querySelector('.site-light-drop--teal'), start: { x: 22, y: 67, angle: 18, contourIndex: 3, width: 1, height: 1 } }
+];
+let lightRate = 1;
+let lightScrollTimer;
 
-function makeLightPath({ x, y, angle, contourIndex }, stops) {
-  const path = [];
-  let width = 1;
-  let height = 1;
-  for (let index = 0; index < stops; index++) {
-    path.push({
-      borderRadius: lightContours[contourIndex],
-      transform: `translate3d(${x}vw, ${y}vh, 0) translate(-50%, -50%) rotate(${angle}deg) scale(${width}, ${height})`,
-      easing: 'ease-in-out'
-    });
-
-    // Choose a point far enough from the current one for the light to travel visibly.
-    const nextX = 12 + Math.random() * 76;
-    x = Math.abs(nextX - x) >= 20 ? nextX : (x < 50 ? x + 26 : x - 26);
-    y = 16 + Math.random() * 67;
-    angle = -60 + Math.random() * 120;
-    width = .65 + Math.random() * .73;
-    height = 1.78 - width + Math.random() * .38;
-    const step = 1 + Math.floor(Math.random() * (lightContours.length - 1));
-    contourIndex = (contourIndex + step) % lightContours.length;
-  }
-  return path;
+function lightKeyframe({ x, y, angle, contourIndex, width, height }) {
+  return {
+    borderRadius: lightContours[contourIndex],
+    transform: `translate3d(${x}vw, ${y}vh, 0) translate(-50%, -50%) rotate(${angle}deg) scale(${width}, ${height})`
+  };
 }
 
-function updateLight(scrollProgress, timestamp) {
-  if (motion.matches) {
-    for (const animation of lightAnimations) animation.cancel();
-    lightAnimations = [];
-    previousLightFrame = undefined;
-    return;
-  }
+function driftLight(light) {
+  const from = light.destination ?? light.start;
+  const nextX = 12 + Math.random() * 76;
+  const width = .65 + Math.random() * .73;
+  const contourStep = 1 + Math.floor(Math.random() * (lightContours.length - 1));
+  const destination = {
+    x: Math.abs(nextX - from.x) >= 20 ? nextX : (from.x < 50 ? from.x + 26 : from.x - 26),
+    y: 16 + Math.random() * 67,
+    angle: -60 + Math.random() * 120,
+    width,
+    height: 1.78 - width + Math.random() * .38,
+    contourIndex: (from.contourIndex + contourStep) % lightContours.length
+  };
+  const distance = Math.hypot(destination.x - from.x, destination.y - from.y);
+  const duration = 4200 + distance * 48 + Math.random() * 1200;
+  const previous = light.animation;
+  const animation = light.element.animate([lightKeyframe(from), lightKeyframe(destination)], {
+    duration, easing: 'ease-in-out', fill: 'both'
+  });
+  animation.playbackRate = lightRate;
+  light.destination = destination;
+  light.animation = animation;
+  animation.onfinish = () => driftLight(light);
+  if (document.hidden) animation.pause();
+  previous?.cancel();
+}
+
+function syncLights() {
   if (!Element.prototype.animate) return;
-  if (!lightAnimations.length) {
-    lightPaths ??= [
-      makeLightPath({ x: 77, y: 32, angle: -24, contourIndex: 0 }, 7),
-      makeLightPath({ x: 22, y: 67, angle: 18, contourIndex: 3 }, 9)
-    ];
-    lightAnimations = [blueLight, tealLight].map((element, index) => {
-      const animation = element.animate(lightPaths[index], { duration: lightDuration, fill: 'both' });
-      animation.pause();
-      return animation;
-    });
-    lightProgress = scrollProgress;
+  for (const light of lights) {
+    if (motion.matches) {
+      if (light.animation) {
+        light.animation.onfinish = null;
+        light.animation.cancel();
+      }
+      light.animation = undefined;
+      light.destination = undefined;
+    } else if (document.hidden) {
+      light.animation?.pause();
+    } else if (!light.animation) {
+      driftLight(light);
+    } else if (light.animation.playState === 'paused') {
+      light.animation.play();
+    }
   }
-
-  const distance = scrollProgress - lightProgress;
-  if (Math.abs(distance) < .0005) {
-    lightProgress = scrollProgress;
-    previousLightFrame = undefined;
-  } else {
-    const elapsed = timestamp - (previousLightFrame ?? timestamp - 16);
-    lightProgress += distance * (1 - Math.exp(-elapsed / 84));
-    previousLightFrame = timestamp;
-    requestUpdate();
-  }
-  for (const animation of lightAnimations) animation.currentTime = lightProgress * lightDuration;
 }
 
-function updateScroll(timestamp) {
+function setLightRate(rate) {
+  if (rate === lightRate) return;
+  lightRate = rate;
+  for (const { animation } of lights) {
+    if (!animation) continue;
+    if (animation.updatePlaybackRate) animation.updatePlaybackRate(rate);
+    else animation.playbackRate = rate;
+  }
+}
+
+function updateScroll() {
   frameId = 0;
   const scroll = Math.max(0, window.scrollY);
   const scrollProgress = maxScroll ? Math.min(1, scroll / maxScroll) : 0;
   progress.style.setProperty('--progress', scrollProgress);
   const movement = motion.matches || phone.matches ? 0 : Math.min(scroll, heroHeight) * .17;
   hero.style.setProperty('--hero-y', movement + 'px');
-  updateLight(scrollProgress, timestamp);
 }
 function requestUpdate() {
   if (!frameId) frameId = requestAnimationFrame(updateScroll);
@@ -271,11 +275,20 @@ function measureLayout() {
   maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   requestUpdate();
 }
-addEventListener('scroll', requestUpdate, { passive: true });
+addEventListener('scroll', () => {
+  requestUpdate();
+  if (motion.matches) return;
+  setLightRate(1.75);
+  clearTimeout(lightScrollTimer);
+  lightScrollTimer = setTimeout(() => setLightRate(1), 270);
+}, { passive: true });
 addEventListener('resize', measureLayout, { passive: true });
 motion.addEventListener('change', requestUpdate);
+motion.addEventListener('change', syncLights);
+document.addEventListener('visibilitychange', syncLights);
 if ('ResizeObserver' in window) new ResizeObserver(measureLayout).observe(document.body);
 measureLayout();
+syncLights();
 
 const result = document.querySelector('.result');
 const count = result.querySelector('[data-count]');
