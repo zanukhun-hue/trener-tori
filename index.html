@@ -7,10 +7,11 @@
   <meta name="description" content="TORI — тренер и нутрициолог. Тренировки онлайн и офлайн, сопровождение по питанию.">
   <title>TORI — тренер и нутрициолог</title>
   <link rel="preload" href="fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=lighting-1">
-  <script src="js/main.js?v=scroll-2" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=motion-3">
+  <script src="js/main.js?v=motion-3" defer></script>
 </head>
 <body id="top">
+  <div class="site-light" aria-hidden="true"></div>
   <a class="skip" href="#main">К содержанию</a>
   <header class="masthead">
     <div class="masthead-inner shell">
@@ -63,7 +64,7 @@
       </figure>
       <div class="intro-copy">
         <p class="label section-label" data-reveal>Обо мне</p>
-        <h2 aria-label="Привет, я TORI." data-reveal>
+        <h2 aria-label="Привет, я TORI." data-reveal="lines">
           <span class="intro-line" aria-hidden="true"><span>Привет,</span></span>
           <span class="intro-line" aria-hidden="true"><span>я TORI<span class="accent-mark">.</span></span></span>
         </h2>
@@ -126,7 +127,7 @@
       </div>
       <div class="booking-banner">
         <div><h2 data-reveal>С чего начать?</h2><p>Расскажи о своей цели и графике — подберём подходящий формат.</p></div>
-        <a class="action" href="#contact">Подобрать формат</a>
+        <a class="action" href="#contact">Связаться</a>
       </div>
     </section>
 
@@ -148,5 +149,13 @@
       <a class="action" href="#contact">Записаться</a>
     </div>
   </nav>
+  <dialog class="contact-dialog" aria-labelledby="dialog-title">
+    <div class="contact-dialog-inner">
+      <button class="dialog-close" type="button" aria-label="Закрыть" autofocus>×</button>
+      <h2 id="dialog-title">Связаться<span>.</span></h2>
+      <p class="dialog-interest" hidden></p>
+      <div class="dialog-links"></div>
+    </div>
+  </dialog>
 </body>
 </html>

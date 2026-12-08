@@ -9,9 +9,11 @@ const panelDeck = document.querySelector('.service-panels');
 const menuToggle = document.querySelector('.menu-toggle');
 const menu = document.getElementById('site-menu');
 const interest = document.getElementById('booking-interest');
+const contactDialog = document.querySelector('.contact-dialog');
 const easing = 'cubic-bezier(.22, .72, .24, 1)';
 let activeService = -1;
 let slideAnimations = [];
+let pendingService;
 
 function clearSlideMotion() {
   for (const animation of slideAnimations) animation.cancel();
@@ -19,12 +21,23 @@ function clearSlideMotion() {
   for (const panel of panels.values()) panel.classList.remove('is-leaving');
 }
 
+function finishSlide() {
+  clearSlideMotion();
+  const next = pendingService;
+  pendingService = undefined;
+  if (next) selectService(next);
+}
+
 function selectService(id) {
   const next = tabs.findIndex(tab => tab.dataset.tab === id);
-  if (next < 0 || next === activeService) return;
+  if (next < 0) return;
+  if (slideAnimations.length) {
+    pendingService = id;
+    return;
+  }
+  if (next === activeService) return;
   const previous = activeService;
   activeService = next;
-  clearSlideMotion();
 
   for (const [index, tab] of tabs.entries()) {
     const active = index === next;
@@ -42,24 +55,16 @@ function selectService(id) {
   const incoming = panels.get(id);
   const direction = next > previous ? 1 : -1;
   outgoing.classList.add('is-leaving');
+  const timing = { duration: 540, easing };
   const out = outgoing.animate([
-    { opacity: 1, transform: 'translateX(0)' },
-    { opacity: 0, transform: `translateX(${-direction * 36}px)` }
-  ], { duration: 360, easing, fill: 'both' });
-  out.onfinish = () => {
-    outgoing.classList.remove('is-leaving');
-    out.cancel();
-  };
+    { transform: 'translateX(0)' },
+    { transform: `translateX(${-direction * 100}%)` }
+  ], timing);
   slideAnimations.push(out, incoming.animate([
-    { opacity: 0, transform: `translateX(${direction * 52}px)` },
-    { opacity: 1, transform: 'translateX(0)' }
-  ], { duration: 490, easing }));
-  for (const [index, element] of [...incoming.querySelector('.service-copy').children].entries()) {
-    slideAnimations.push(element.animate([
-      { opacity: 0, transform: 'translateY(17px)' },
-      { opacity: 1, transform: 'translateY(0)' }
-    ], { duration: 420, delay: 75 + index * 36, fill: 'backwards', easing }));
-  }
+    { transform: `translateX(${direction * 100}%)` },
+    { transform: 'translateX(0)' }
+  ], timing));
+  out.onfinish = finishSlide;
 }
 
 tabList.setAttribute('role', 'tablist');
@@ -123,7 +128,7 @@ menuToggle.hidden = false;
 menuToggle.addEventListener('click', () => setMenu(menu.hidden));
 menu.addEventListener('click', event => {
   const link = event.target.closest('a');
-  if (!link) return;
+  if (!link || event.defaultPrevented) return;
   setMenu(false);
   const target = document.querySelector(link.hash);
   if (target) {
@@ -141,23 +146,54 @@ document.addEventListener('keydown', event => {
   }
 });
 
+const supportsContactDialog = typeof contactDialog.showModal === 'function';
+let contactOpener;
+if (supportsContactDialog) {
+  const contacts = document.querySelectorAll('#contact .social a');
+  contactDialog.querySelector('.dialog-links').append(...Array.from(contacts, link => link.cloneNode(true)));
+  contactDialog.querySelector('.dialog-close').addEventListener('click', () => contactDialog.close());
+  contactDialog.addEventListener('click', event => {
+    if (event.target === contactDialog) contactDialog.close();
+  });
+  contactDialog.addEventListener('close', () => contactOpener?.focus({ preventScroll: true }));
+}
+
 for (const link of document.querySelectorAll('a[href="#contact"]')) {
-  link.addEventListener('click', () => {
+  if (supportsContactDialog) link.setAttribute('aria-haspopup', 'dialog');
+  link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const selected = link.dataset.interest;
-    interest.textContent = selected ? 'Выбранный формат — ' + selected : '';
+    const message = selected ? 'Выбранный формат — ' + selected : '';
+    interest.textContent = message;
     interest.hidden = !selected;
+    if (!supportsContactDialog) return;
+
+    event.preventDefault();
+    contactOpener = menu.contains(link) ? menuToggle : link;
+    setMenu(false);
+    const dialogInterest = contactDialog.querySelector('.dialog-interest');
+    dialogInterest.textContent = message;
+    dialogInterest.hidden = !selected;
+    contactDialog.showModal();
   });
 }
 
 let frameId = 0;
 let maxScroll = 0;
 let heroHeight = 0;
+const siteLight = document.querySelector('.site-light');
 function updateScroll() {
   frameId = 0;
   const scroll = Math.max(0, window.scrollY);
-  progress.style.setProperty('--progress', maxScroll ? Math.min(1, scroll / maxScroll) : 0);
+  const scrollProgress = maxScroll ? Math.min(1, scroll / maxScroll) : 0;
+  progress.style.setProperty('--progress', scrollProgress);
   const movement = motion.matches || phone.matches ? 0 : Math.min(scroll, heroHeight) * .17;
   hero.style.setProperty('--hero-y', movement + 'px');
+  if (!motion.matches) {
+    const phase = scrollProgress * 3 * Math.PI;
+    siteLight.style.setProperty('--light-x', `${50 + 27 * Math.cos(phase)}vw`);
+    siteLight.style.setProperty('--light-y', `${42 - 11 * Math.cos(phase) + 10 * Math.sin(phase)}vh`);
+  }
 }
 function requestUpdate() {
   if (!frameId) frameId = requestAnimationFrame(updateScroll);
@@ -173,21 +209,33 @@ motion.addEventListener('change', requestUpdate);
 if ('ResizeObserver' in window) new ResizeObserver(measureLayout).observe(document.body);
 measureLayout();
 
-// Animate only after entering the viewport. The default content stays visible.
-const scrollAnimations = new Set();
-if ('IntersectionObserver' in window && Element.prototype.animate) {
+const result = document.querySelector('.result');
+const count = result.querySelector('[data-count]');
+const goal = Number(count.dataset.count);
+let countFrame = 0;
+
+function animateCount() {
+  const start = performance.now();
+  count.textContent = '0';
+  function tick(now) {
+    const progress = Math.min(1, Math.max(0, (now - start) / 1100));
+    const eased = 1 - (1 - progress) ** 2;
+    count.textContent = Math.floor(goal * eased);
+    countFrame = progress < 1 ? requestAnimationFrame(tick) : 0;
+  }
+  countFrame = requestAnimationFrame(tick);
+}
+
+// Keep final states in the markup so the page works before any observer runs.
+if ('IntersectionObserver' in window) {
   const reveal = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       reveal.unobserve(entry.target);
       if (motion.matches) continue;
 
-      const animation = entry.target.animate([
-        { opacity: 0, transform: 'translate3d(0, 24px, 0)' },
-        { opacity: 1, transform: 'translate3d(0, 0, 0)' }
-      ], { duration: 600, easing });
-      scrollAnimations.add(animation);
-      animation.onfinish = () => scrollAnimations.delete(animation);
+      entry.target.classList.add('is-revealing');
+      if (entry.target === result) animateCount();
     }
   }, { threshold: .08, rootMargin: '0px 0px -24px 0px' });
 
@@ -196,7 +244,9 @@ if ('IntersectionObserver' in window && Element.prototype.animate) {
 
 motion.addEventListener('change', () => {
   if (!motion.matches) return;
-  clearSlideMotion();
-  for (const animation of scrollAnimations) animation.cancel();
-  scrollAnimations.clear();
+  finishSlide();
+  cancelAnimationFrame(countFrame);
+  countFrame = 0;
+  count.textContent = goal;
+  document.querySelectorAll('.is-revealing').forEach(element => element.classList.remove('is-revealing'));
 });
