@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>TORI — проверка мобильной вёрстки</title>
+<style>
+  body { display:flex; gap:16px; background:#ddd; font:16px sans-serif; }
+  iframe { display:block; border:0; margin-top:12px; }
+</style>
+<body>
+<script>
+for (const width of [320,390,540]) {
+  const block = document.createElement('section');
+  const label = document.createElement('output');
+  const frame = document.createElement('iframe');
+  frame.width = width;
+  frame.height = 820;
+  frame.title = width + ' px';
+  frame.src = '../index.html';
+  frame.onload = async () => {
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    await doc.fonts.ready;
+    label.textContent = width + ' px, ширина страницы ' + doc.documentElement.scrollWidth;
+  };
+  block.append(label, frame);
+  document.body.append(block);
+}
+</script>
+</body>
+</html>
