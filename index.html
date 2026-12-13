@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#222629">
+  <meta name="theme-color" content="#0a1013">
   <meta name="description" content="TORI — тренер и нутрициолог. Тренировки онлайн и офлайн, сопровождение по питанию.">
   <title>TORI — тренер и нутрициолог</title>
   <link rel="preload" href="fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=phone-2">
-  <script src="js/main.js?v=phone-1" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=flow-1">
+  <script src="js/main.js?v=flow-1" defer></script>
 </head>
 <body id="top">
+  <canvas class="flow" aria-hidden="true"></canvas>
   <a class="skip" href="#main">К содержанию</a>
   <header class="masthead">
     <div class="masthead-inner shell">
@@ -33,15 +34,10 @@
 
   <main id="main">
     <section class="hero" aria-labelledby="name">
-      <div class="hero-media" data-scroll-hero>
-        <figure class="frame frame--hero">
-          <div class="empty-frame" aria-hidden="true"></div>
-          <figcaption class="frame-caption">Видео</figcaption>
-        </figure>
-      </div>
+      <button class="flow-toggle" type="button" aria-label="Остановить фон" hidden></button>
       <div class="hero-inner shell">
         <p class="label hero-label">Тренер и нутрициолог</p>
-        <h1 id="name">TORI<span>.</span></h1>
+        <h1 id="name" aria-label="TORI."><span>TO</span><span>RI</span><b>.</b></h1>
         <div class="hero-bottom">
           <p>Персональные тренировки в зале, онлайн-ведение и работа с питанием.</p>
           <div class="hero-actions"><a class="action" href="#formats">Выбрать услугу</a><a class="text-link" href="#about">Мой подход</a></div>
@@ -58,8 +54,7 @@
 
     <section class="intro shell" id="about">
       <figure class="frame frame--portrait">
-        <div class="empty-frame" aria-hidden="true"></div>
-        <figcaption class="frame-caption">Фото</figcaption>
+        <canvas aria-hidden="true"></canvas><span aria-hidden="true">TORI</span>
       </figure>
       <div class="intro-copy">
         <p class="label section-label">Обо мне</p>
@@ -88,7 +83,7 @@
         </div>
         <div class="service-panels">
           <article id="gym" class="service-panel" aria-labelledby="gym-title">
-            <figure class="frame frame--gym"><div class="empty-frame" aria-hidden="true"></div><figcaption class="frame-caption">Фото</figcaption></figure>
+            <figure class="frame frame--gym"><canvas aria-hidden="true"></canvas><span aria-hidden="true">01</span></figure>
             <div class="service-copy">
               <h3 id="gym-title">Персональные тренировки</h3>
               <p>Для тех, кто хочет тренироваться в зале один на один и получать обратную связь на каждом занятии.</p>
@@ -97,7 +92,7 @@
             </div>
           </article>
           <article id="online" class="service-panel" aria-labelledby="online-title">
-            <figure class="frame frame--online"><div class="empty-frame" aria-hidden="true"></div><figcaption class="frame-caption">Видео</figcaption></figure>
+            <figure class="frame frame--online"><canvas aria-hidden="true"></canvas><span aria-hidden="true">02</span></figure>
             <div class="service-copy">
               <h3 id="online-title">Онлайн-ведение</h3>
               <p>Для тех, кому нужен план и обратная связь без привязки к залу или расписанию тренера.</p>
@@ -106,7 +101,7 @@
             </div>
           </article>
           <article id="food" class="service-panel" aria-labelledby="food-title">
-            <figure class="frame frame--food"><div class="empty-frame" aria-hidden="true"></div><figcaption class="frame-caption">Фото</figcaption></figure>
+            <figure class="frame frame--food"><canvas aria-hidden="true"></canvas><span aria-hidden="true">03</span></figure>
             <div class="service-copy">
               <h3 id="food-title">Сопровождение по питанию</h3>
               <p>Для тех, кто хочет разобраться в своём рационе и подобрать привычки, которые впишутся в обычную жизнь.</p>
@@ -119,10 +114,10 @@
     </section>
 
     <section class="practice shell" id="practice">
-      <div class="section-top" data-reveal><h2>Техника<br class="wide-break"> в кадре<span>.</span></h2><p>Фрагменты тренировок и разбор упражнений.</p></div>
+      <div class="section-top" data-reveal><h2>Техника<br class="wide-break"> в кадре<span>.</span></h2><p>Видео с тренировок и разборы упражнений скоро появятся здесь.</p></div>
       <div class="practice-grid">
-        <figure class="frame frame--wide" data-reveal><div class="empty-frame" aria-hidden="true"></div><figcaption class="frame-caption">Видео</figcaption></figure>
-        <figure class="frame frame--tall" data-reveal><div class="empty-frame" aria-hidden="true"></div><figcaption class="frame-caption">Видео</figcaption></figure>
+        <figure class="frame frame--wide" data-reveal><canvas aria-hidden="true"></canvas><span aria-hidden="true">Сила</span></figure>
+        <figure class="frame frame--tall" data-reveal><canvas aria-hidden="true"></canvas><span aria-hidden="true">Ритм</span></figure>
       </div>
       <div class="booking-banner" data-reveal>
         <div><h2>С чего начать?</h2><p>Расскажи о своей цели и графике — подберём подходящий формат.</p></div>
