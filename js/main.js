@@ -1,6 +1,5 @@
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const phone = matchMedia('(max-width: 700px)');
-const hero = document.querySelector('[data-scroll-hero]');
 const progress = document.querySelector('.reading-progress');
 const tabList = document.querySelector('.format-choices');
 const tabs = [...tabList.querySelectorAll('button')];
@@ -149,21 +148,91 @@ for (const link of document.querySelectorAll('a[href="#contact"]')) {
   });
 }
 
+// Warp two coordinates with smooth noise so the colour transitions drift independently.
+const field = document.querySelector('.flow');
+const toggle = document.querySelector('.flow-toggle');
+const lattice = Float32Array.from({ length: 4096 }, () => Math.random() * 2 - 1);
+function noise(x, y) {
+  const i = Math.floor(x), j = Math.floor(y);
+  const a = x - i, b = y - j;
+  const u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b);
+  const k = i + j * 64;
+  return (1 - v) * ((1 - u) * lattice[k & 4095] + u * lattice[(k + 1) & 4095])
+    + v * ((1 - u) * lattice[(k + 64) & 4095] + u * lattice[(k + 65) & 4095]);
+}
+
+function makePainter(canvas, seed) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+  const width = canvas.width = seed ? 240 : 160;
+  const height = canvas.height = seed ? 200 : 112;
+  const pixels = ctx.createImageData(width, height);
+  const data = pixels.data;
+  return time => {
+    let k = 0;
+    for (let j = 0; j < height; j++) {
+      const y = j / height;
+      for (let i = 0; i < width; i++) {
+        const x = i / width;
+        const u = 2.8 * x + seed, v = 2.4 * y;
+        const dx = noise(u + time, v) + .25 * noise(2 * u, 2 * v - time);
+        const dy = noise(u - time, v + 12) + .32 * noise(2 * u + time, 2 * v);
+        const fold = noise(u + dx, v + dy + time);
+        const hue = noise(u + dy + 8, v - time);
+        const distance = y + .7 * x - .94 + .34 * dy + .19 * fold;
+        const light = 1 / (1 + 34 * distance * distance);
+        const mask = seed ? 1 : Math.min(1, x * x * 1.65) * Math.max(0, 1 - y * y * 1.35);
+        const glow = mask * (.19 + .81 * light) * (1 + .34 * fold);
+        const green = Math.max(0, hue + .08);
+        data[k++] = 9 + glow * (40 + 105 * green);
+        data[k++] = 14 + glow * (148 + 70 * hue);
+        data[k++] = 17 + glow * (156 - 75 * hue);
+        data[k++] = 255;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+  };
+}
+document.querySelectorAll('.frame canvas').forEach((canvas, index) => {
+  makePainter(canvas, 13 * (index + 1))(0);
+});
+const paint = makePainter(field, 0);
+let paused = false;
+let timer;
+let phase = 0;
+function refreshFlow() {
+  clearTimeout(timer);
+  if (document.hidden) return;
+  paint(phase);
+  if (motion.matches || paused) return;
+  phase += .003;
+  timer = setTimeout(refreshFlow, 45);
+}
+toggle.hidden = false;
+toggle.addEventListener('click', () => {
+  paused = !paused;
+  toggle.classList.toggle('paused', paused);
+  toggle.setAttribute('aria-label', paused ? 'Включить движение фона' : 'Остановить фон');
+  refreshFlow();
+  requestUpdate();
+});
+motion.addEventListener('change', refreshFlow);
+document.addEventListener('visibilitychange', refreshFlow);
+refreshFlow();
+
 let frameId = 0;
 let maxScroll = 0;
-let heroHeight = 0;
 function updateScroll() {
   frameId = 0;
   const scroll = Math.max(0, window.scrollY);
+  if (paused && !motion.matches) return;
+  field.style.transform = motion.matches ? '' : 'translateY(' + (-6 * scroll / Math.max(1, maxScroll)) + '%)';
   progress.style.setProperty('--progress', maxScroll ? Math.min(1, scroll / maxScroll) : 0);
-  const movement = motion.matches || phone.matches ? 0 : Math.min(scroll, heroHeight) * .17;
-  hero.style.setProperty('--hero-y', movement + 'px');
 }
 function requestUpdate() {
   if (!frameId) frameId = requestAnimationFrame(updateScroll);
 }
 function measureLayout() {
-  heroHeight = hero.offsetHeight;
   maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   requestUpdate();
 }
@@ -185,7 +254,7 @@ if ('IntersectionObserver' in window) {
       }
       reveal.unobserve(entry.target);
     }
-  }, { threshold: .12 });
+  }, { threshold: 0 });
   document.querySelectorAll('[data-reveal]').forEach(element => reveal.observe(element));
 }
 
@@ -208,7 +277,7 @@ function finishCount() {
 if ('IntersectionObserver' in window && Element.prototype.animate && !motion.matches) {
   intro.classList.add('is-waiting');
   introObserver = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.intersectionRatio >= .22)) return;
+    if (!entries.some(entry => entry.isIntersecting)) return;
     introObserver.disconnect();
     intro.classList.remove('is-waiting');
     const portrait = intro.querySelector('.frame--portrait');
@@ -228,7 +297,7 @@ if ('IntersectionObserver' in window && Element.prototype.animate && !motion.mat
         { opacity: 1, transform: 'translateY(0)' }
       ], { duration: 570, delay: index * 285, fill: 'backwards', easing }));
     }
-  }, { threshold: .22 });
+  }, { threshold: 0 });
   introObserver.observe(intro);
 
   count.textContent = '0';
