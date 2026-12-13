@@ -13,29 +13,21 @@ const contactDialog = document.querySelector('.contact-dialog');
 const easing = 'cubic-bezier(.22, .72, .24, 1)';
 let activeService = -1;
 let slideAnimations = [];
-let pendingService;
+
 
 function clearSlideMotion() {
-  for (const animation of slideAnimations) animation.cancel();
+  for (const animation of slideAnimations) {
+    animation.onfinish = null;
+    animation.cancel();
+  }
   slideAnimations = [];
   for (const panel of panels.values()) panel.classList.remove('is-leaving');
 }
 
-function finishSlide() {
-  clearSlideMotion();
-  const next = pendingService;
-  pendingService = undefined;
-  if (next) selectService(next);
-}
-
 function selectService(id) {
   const next = tabs.findIndex(tab => tab.dataset.tab === id);
-  if (next < 0) return;
-  if (slideAnimations.length) {
-    pendingService = id;
-    return;
-  }
-  if (next === activeService) return;
+  if (next < 0 || next === activeService) return;
+  clearSlideMotion();
   const previous = activeService;
   activeService = next;
 
@@ -55,16 +47,17 @@ function selectService(id) {
   const incoming = panels.get(id);
   const direction = next > previous ? 1 : -1;
   outgoing.classList.add('is-leaving');
-  const timing = { duration: 540, easing };
+  const distance = direction * (phone.matches ? 24 : 44);
   const out = outgoing.animate([
-    { transform: 'translateX(0)' },
-    { transform: `translateX(${-direction * 100}%)` }
-  ], timing);
-  slideAnimations.push(out, incoming.animate([
-    { transform: `translateX(${direction * 100}%)` },
-    { transform: 'translateX(0)' }
-  ], timing));
-  out.onfinish = finishSlide;
+    { opacity: 1, transform: 'none' },
+    { opacity: 0, transform: `translateX(${-distance}px)` }
+  ], { duration: 210, easing, fill: 'forwards' });
+  const enter = incoming.animate([
+    { opacity: 0, transform: `translateX(${distance}px)` },
+    { opacity: 1, transform: 'none' }
+  ], { duration: 390, delay: 95, easing, fill: 'backwards' });
+  slideAnimations.push(out, enter);
+  enter.onfinish = clearSlideMotion;
 }
 
 tabList.setAttribute('role', 'tablist');
@@ -125,6 +118,7 @@ function setMenu(open) {
   menuToggle.setAttribute('aria-expanded', String(open));
 }
 menuToggle.hidden = false;
+matchMedia('(max-width: 850px)').addEventListener('change', () => setMenu(false));
 menuToggle.addEventListener('click', () => setMenu(menu.hidden));
 menu.addEventListener('click', event => {
   const link = event.target.closest('a');
@@ -181,88 +175,75 @@ for (const link of document.querySelectorAll('a[href="#contact"]')) {
 let frameId = 0;
 let maxScroll = 0;
 let heroHeight = 0;
-const lightContours = [
-  '54% 46% 52% 48% / 48% 52% 48% 52%',
-  '48% 52% 54% 46% / 55% 48% 52% 45%',
-  '55% 45% 48% 52% / 46% 54% 46% 54%',
-  '46% 54% 50% 50% / 54% 46% 54% 46%',
-  '51% 49% 45% 55% / 53% 50% 50% 47%'
-];
-const lights = [
-  { element: document.querySelector('.site-light-drop--blue'), start: { x: 77, y: 32, angle: -24, contourIndex: 0, width: 1, height: 1 } },
-  { element: document.querySelector('.site-light-drop--teal'), start: { x: 22, y: 67, angle: 18, contourIndex: 3, width: 1, height: 1 } }
-];
-let lightRate = 1;
-let lightScrollTimer;
+const lattice = Float32Array.from({ length: 4096 }, () => Math.random() * 2 - 1);
+function noise(x, y) {
+  const i = Math.floor(x), j = Math.floor(y);
+  const a = x - i, b = y - j;
+  const u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b);
+  const k = i + j * 64;
+  return (1 - v) * ((1 - u) * lattice[k & 4095] + u * lattice[(k + 1) & 4095])
+    + v * ((1 - u) * lattice[(k + 64) & 4095] + u * lattice[(k + 65) & 4095]);
+}
 
-function lightKeyframe({ x, y, angle, contourIndex, width, height }) {
-  return {
-    borderRadius: lightContours[contourIndex],
-    transform: `translate3d(${x}vw, ${y}vh, 0) translate(-50%, -50%) rotate(${angle}deg) scale(${width}, ${height})`
+// A small, smoothly interpolated field keeps the original graphite, blue and teal.
+function makeLight(canvas) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+  const width = canvas.width = 124;
+  const height = canvas.height = 96;
+  const image = ctx.createImageData(width, height);
+  const data = image.data;
+  return time => {
+    let k = 0;
+    for (let j = 0; j < height; j++) {
+      const y = j / height;
+      for (let i = 0; i < width; i++) {
+        const x = i / width;
+        const u = 2.8 * x, v = 2.4 * y;
+        const dx = noise(u + time, v) + .25 * noise(2 * u, 2 * v - time);
+        const dy = noise(u - time, v + 12) + .32 * noise(2 * u + time, 2 * v);
+        const fold = noise(u + dx, v + dy + time);
+        const d = y + .7 * x - .94 + .34 * dy + .19 * fold;
+        const blue = x * (.85 + .15 * fold) / (1 + 29 * d * d);
+        const teal = (1 - x) * Math.max(0, .35 + .5 * fold + .25 * dx);
+        data[k++] = 34 + 43 * blue + 23 * teal;
+        data[k++] = 38 + 86 * blue + 77 * teal;
+        data[k++] = 41 + 129 * blue + 65 * teal;
+        data[k++] = 255;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
   };
 }
 
-function driftLight(light) {
-  const from = light.destination ?? light.start;
-  const nextX = 12 + Math.random() * 76;
-  const width = .8 + Math.random() * .4;
-  const contourStep = 1 + Math.floor(Math.random() * (lightContours.length - 1));
-  const destination = {
-    x: Math.abs(nextX - from.x) >= 20 ? nextX : (from.x < 50 ? from.x + 26 : from.x - 26),
-    y: 16 + Math.random() * 67,
-    angle: -38 + Math.random() * 76,
-    width,
-    height: 1.4 - width * .5 + Math.random() * .2,
-    contourIndex: (from.contourIndex + contourStep) % lightContours.length
-  };
-  const distance = Math.hypot(destination.x - from.x, destination.y - from.y);
-  const duration = 4200 + distance * 48 + Math.random() * 1200;
-  const previous = light.animation;
-  const animation = light.element.animate([lightKeyframe(from), lightKeyframe(destination)], {
-    duration, easing: 'ease-in-out', fill: 'both'
-  });
-  animation.playbackRate = lightRate;
-  light.destination = destination;
-  light.animation = animation;
-  animation.onfinish = () => driftLight(light);
-  if (document.hidden) animation.pause();
-  previous?.cancel();
-}
+const paint = makeLight(document.querySelector('.site-light'));
+let phase = 0;
+let lastTime = 0;
+let lightTimer;
+let scrollPhase = 0;
+let targetPhase = 0;
 
 function syncLights() {
-  if (!Element.prototype.animate) return;
-  for (const light of lights) {
-    if (motion.matches) {
-      if (light.animation) {
-        light.animation.onfinish = null;
-        light.animation.cancel();
-      }
-      light.animation = undefined;
-      light.destination = undefined;
-    } else if (document.hidden) {
-      light.animation?.pause();
-    } else if (!light.animation) {
-      driftLight(light);
-    } else if (light.animation.playState === 'paused') {
-      light.animation.play();
-    }
+  clearTimeout(lightTimer);
+  if (document.hidden) return;
+  if (motion.matches) {
+    paint(0);
+    return;
   }
-}
-
-function setLightRate(rate) {
-  if (rate === lightRate) return;
-  lightRate = rate;
-  for (const { animation } of lights) {
-    if (!animation) continue;
-    if (animation.updatePlaybackRate) animation.updatePlaybackRate(rate);
-    else animation.playbackRate = rate;
-  }
+  const now = performance.now();
+  const elapsed = Math.min(now - lastTime, 80);
+  lastTime = now;
+  phase += elapsed * .000055;
+  scrollPhase += (targetPhase - scrollPhase) * (1 - Math.exp(-elapsed / 350));
+  paint(phase + scrollPhase);
+  lightTimer = setTimeout(syncLights, 50);
 }
 
 function updateScroll() {
   frameId = 0;
   const scroll = Math.max(0, window.scrollY);
   const scrollProgress = maxScroll ? Math.min(1, scroll / maxScroll) : 0;
+  targetPhase = scrollProgress * 2;
   progress.style.setProperty('--progress', scrollProgress);
   const movement = motion.matches || phone.matches ? 0 : Math.min(scroll, heroHeight) * .17;
   hero.style.setProperty('--hero-y', movement + 'px');
@@ -275,13 +256,7 @@ function measureLayout() {
   maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   requestUpdate();
 }
-addEventListener('scroll', () => {
-  requestUpdate();
-  if (motion.matches) return;
-  setLightRate(1.75);
-  clearTimeout(lightScrollTimer);
-  lightScrollTimer = setTimeout(() => setLightRate(1), 270);
-}, { passive: true });
+addEventListener('scroll', requestUpdate, { passive: true });
 addEventListener('resize', measureLayout, { passive: true });
 motion.addEventListener('change', requestUpdate);
 motion.addEventListener('change', syncLights);
@@ -325,7 +300,7 @@ if ('IntersectionObserver' in window) {
 
 motion.addEventListener('change', () => {
   if (!motion.matches) return;
-  finishSlide();
+  clearSlideMotion();
   cancelAnimationFrame(countFrame);
   countFrame = 0;
   count.textContent = goal;
