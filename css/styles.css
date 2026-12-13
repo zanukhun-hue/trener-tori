@@ -39,7 +39,12 @@ nav a:hover, .up:hover { text-decoration: underline; text-underline-offset: .3em
   color: var(--blue); font-weight: 550; display: inline-flex; gap: .75em; align-items: center;
   min-height: 44px; position: relative; justify-self: start;
 }
-.link::after { content: '↗'; font: 1.35em/1 Arial,sans-serif; transition: transform .4s var(--ease); }
+.link::after {
+  content: ''; width: .84em; height: .84em; flex: none;
+  background: currentColor;
+  clip-path: polygon(0 90%, 75% 15%, 18% 15%, 18% 0, 100% 0, 100% 82%, 85% 82%, 85% 25%, 10% 100%);
+  transition: transform .4s var(--ease);
+}
 .link::before { content: ''; position: absolute; inset: auto 0 calc(50% - .95em); height: 1px; background: currentColor; transform-origin: left; transition: transform .4s var(--ease); }
 .link:hover::before { transform: scaleX(.32); }
 .link:hover::after { transform: translate(3px,-3px); }
@@ -109,7 +114,7 @@ footer p { margin: 2em 0 .65em; }
   .poster img { position: static; width: 102cqw; margin: -2cqw 0 0 7cqw; order: 3; }
   .byline { display: flex; align-items: center; justify-content: space-between; padding-block: 7cqw; }
   .byline p { font-size: 4.7cqw; }
-  .byline a { font-size: 3.7cqw; margin: 0; }
+  .byline a { font-size: max(12px,3.7cqw); margin: 0; }
   #about, footer .shell { padding-block: 52px; }
   .split, article { display: block; }
   .split h2 { margin-bottom: 24px; }
